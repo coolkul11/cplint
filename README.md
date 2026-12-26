@@ -1,61 +1,40 @@
 # cplint
 
-A small single-file C++17 linter I made for competitive programming. I kept losing points on silly bugs that `-Wall` stays quiet about (like calling `memset` with `1`, doing `v.size() - 1` on an empty vector, or forgetting fast I/O), so I put together a quick CLI tool to check a `.cpp` file before submitting. It uses simple regex checks after stripping comments and strings, so use it alongside `-Wall -Wextra` rather than instead of it.
+A small single-file C++17 linter I built for competitive programming. I kept getting bitten by simple bugs that `-Wall` doesn't complain about (like `memset` with `1`, `v.size() - 1` on an empty vector, or forgetting fast I/O), so I made a quick CLI tool to run before submitting. It uses regex checks after stripping comments and strings, so think of it as an extra sanity check next to `-Wall -Wextra`.
 
 ## What it checks
 
-- `no-endl` warns when `endl` shows up outside comments and strings, unless `#define endl '\n'` (or `"\n"`) is in the file.
-- `no-fast-io` warns if `cin` or `cout` is used without both `sync_with_stdio(false)` (or `0`) and `cin.tie(nullptr)` (or `0` / `NULL`).
-- `mixed-io` gives an error when `scanf`, `printf`, `getchar`, `putchar`, or `puts` is used in a file that also calls `sync_with_stdio(false)`.
-- `memset-bad-val` gives an error if `memset` fills with anything other than `0`, `-1`, `0x3f`, `0x7f`, `0xc0`, `0xff`, or `false` (hex is case-insensitive).
-- `signed-shift` gives an error for shifts like `1 << 31` or higher on a plain `1` literal (suggests `1LL << k`).
-- `pow-float` warns on `pow(...)` calls because floating point precision can mess up large integer powers.
-- `accumulate-int` warns when the third argument to `accumulate` is a plain integer literal like `0` with no `LL` or `U` suffix.
-- `size-underflow` warns on `.size() - ...` unless there is an `(int)`, `(ll)`, or `(long long)` cast right before the variable name.
+- `no-endl`: flags `endl` outside comments and strings, unless `#define endl '\n'` (or `"\n"`) is present.
+- `no-fast-io`: triggers if `cin` or `cout` shows up without `sync_with_stdio(false)` (or `0`) and `cin.tie(nullptr)` (or `0` / `NULL`).
+- `mixed-io` (error): using `scanf`, `printf`, `getchar`, `putchar`, or `puts` in the same file as `sync_with_stdio(false)`.
+- `memset-bad-val` (error): any `memset` fill value other than `0`, `-1`, `0x3f`, `0x7f`, `0xc0`, `0xff`, or `false` (hex works in either case).
+- `signed-shift` (error): shifting a plain `1` literal by 31 or more, like `1 << 35` (use `1LL << k`).
+- `pow-float`: catches `pow(...)` calls since floating point math can lose precision on big integer powers.
+- `accumulate-int`: third argument to `accumulate` is a plain integer literal like `0` without an `LL` or `U` suffix.
+- `size-underflow`: flags `.size() - ...` when there is no `(int)`, `(ll)`, or `(long long)` cast right before the variable.
 
-You can also put `// cplint-ignore` on any line to skip warnings or errors on that line (handy for `endl` in interactive problems).
+Putting `// cplint-ignore` on a line skips checks for that line (useful for `endl` in interactive problems).
 
 ## How to build and run locally
 
-You only need a C++17 compiler like `g++` (or `clang++` with the same flags). `make` (`mingw32-make` on Windows) and Python 3 are optional if you want to run the Makefile and test script. There is no CMake setup since it is just one source file.
-
-1. Clone the repo and go into the folder:
+Prerequisites: a C++17 compiler (`g++` or `clang++`). `make` (`mingw32-make` on Windows) and Python 3 are optional if you want the Makefile and test script. On Windows, replace `./cplint` with `.\cplint.exe` in the commands below.
 
 ```sh
 git clone https://github.com/coolkul11/cplint.git
 cd cplint
-```
-
-2. Compile it with `g++` (on Windows you can output `cplint.exe` instead):
-
-```sh
 g++ -std=c++17 -O2 -Wall -Wextra cplint.cpp -o cplint
-```
-
-With `clang++`, the same flags work:
-
-```sh
-clang++ -std=c++17 -O2 -Wall -Wextra cplint.cpp -o cplint
-```
-
-Or use the Makefile (`mingw32-make` on Windows, `make` on Linux or macOS):
-
-```sh
-make
-```
-
-3. Run it on any `.cpp` file (use `.\cplint.exe` on Windows):
-
-```sh
 ./cplint sol.cpp
-./cplint --strict sol.cpp
 ```
 
-By default it returns exit code `1` only on errors (and `0` if there are only warnings or nothing). With `--strict`, warnings also return `1`. To run the tests, run `python tests/run_tests.py ./cplint` (or `./cplint.exe` on Windows, or `mingw32-make test`).
+You can also compile with `clang++` using the same flags, or just run `make` (`mingw32-make` on Windows). Pass `--strict` if you want warnings to return exit code `1` as well (by default only errors return `1`). To run the tests:
+
+```sh
+python tests/run_tests.py ./cplint
+```
 
 ## Example usage
 
-Suppose `sol.cpp` looks like this:
+With this `sol.cpp`:
 
 ```cpp
 #include <bits/stdc++.h>
@@ -79,7 +58,7 @@ int main() {
 }
 ```
 
-Running `.\cplint.exe sol.cpp` prints:
+Running `.\cplint.exe sol.cpp` outputs:
 
 ```text
 sol.cpp:9: error: memset sets bytes, not ints (got 1) [memset-bad-val]
@@ -109,10 +88,10 @@ cplint/
 
 ## Things I plan to add later
 
-- Flag 32-bit multiplication overflow on plain integer literals like `100000 * 100000`.
-- Warn about `unordered_map` and `unordered_set` without a custom hash (to avoid anti-hash hacks on Codeforces).
-- Swap the line-by-line regex checks for a small tokenizer so multi-line calls like `memset` or `accumulate` get checked too.
+- Catch 32-bit multiplication overflow on integer literals like `100000 * 100000`.
+- Warn on `unordered_map` and `unordered_set` without a custom hash (anti-hash hacks on Codeforces).
+- Move from line-by-line regexes to a tiny tokenizer so multi-line `memset` and `accumulate` calls are covered too.
 
 ## License
 
-This project is under the MIT License. See [LICENSE](LICENSE).
+MIT License. See [LICENSE](LICENSE).
