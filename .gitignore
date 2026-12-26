@@ -1,0 +1,13 @@
+cplint
+cplint.exe
+*.o
+*.obj
+*.out
+*.exe
+build/
+.vscode/
+__pycache__/
+*.pyc
+*.tmp
+*.bak
+*.swp
