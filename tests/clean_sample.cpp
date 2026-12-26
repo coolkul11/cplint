@@ -7,12 +7,12 @@ int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int dp[100];
-    memset(dp, 0, sizeof(dp));
-    memset(dp, -1, sizeof(dp));
-    memset(dp, 0x3f, sizeof(dp));
+    int arr[100];
+    memset(arr, 0, sizeof(arr));
+    memset(arr, -1, sizeof(arr));
+    memset(arr, 0x3f, sizeof(arr));
 
-    // Ignored: memset(dp, 1, sizeof(dp)); 1 << 40;
+    // Ignored: memset(arr, 1, sizeof(arr)); 1 << 40;
     string msg = "v.size() - 1 and pow(2, 10) inside a string";
 
     long long mask = 1LL << 40;

@@ -5,8 +5,8 @@ int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
 
-    int dp[100];
-    memset(dp, 1, sizeof(dp));
+    int arr[100];
+    memset(arr, 1, sizeof(arr));
 
     int n = 10;
     printf("%d\n", n);
